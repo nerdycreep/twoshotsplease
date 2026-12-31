@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booth for Two</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f4c4a;--teal2:#0a3433;--red:#a4202b;--red2:#7d1620;--mustard:#e8b13a;--paper:#f3ead7;--ink:#141414;
+--display:'Bowlby One',Impact,sans-serif;--body:'Special Elite','Courier New',monospace}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--teal2);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.5;display:flex;justify-content:center;
+background-image:repeating-conic-gradient(#0d3c3a 0 25%,var(--teal2) 0 50%);background-size:44px 44px}
+main{width:100%;max-width:440px;padding:22px 16px 40px}
+.scene{display:none}.scene.on{display:block}
+h1{font-family:var(--display);font-weight:400;font-size:2.3rem;line-height:1.05;color:var(--mustard);text-align:center}
+p.sub{text-align:center;margin:10px 0 18px}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.go{display:block;margin:14px auto 0;background:var(--mustard);color:var(--ink);font-family:var(--display);font-size:1.05rem;padding:13px 28px;border-radius:4px;box-shadow:0 4px 0 #8a6414}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6414}
+.go.alt{background:var(--paper)}
+
+/* booth */
+.booth{position:relative;overflow:hidden;border:10px solid #d7dcdc;border-radius:60px 60px 6px 6px;background:radial-gradient(ellipse at 50% 70%,#4a3320,#150d08);height:360px}
+.sign{position:absolute;top:0;left:0;right:0;z-index:3;background:var(--red);text-align:center;padding:14px 0 22px;font-family:var(--display);color:var(--paper);font-size:1.15rem;
+background-image:radial-gradient(circle,var(--mustard) 3px,transparent 4px);background-size:22px 14px;background-repeat:repeat-x;background-position:0 100%}
+.curtain i{position:absolute;top:0;bottom:0;width:50%;z-index:2;transition:transform 1s cubic-bezier(.7,0,.3,1);
+background:repeating-linear-gradient(90deg,var(--red) 0 14px,var(--red2) 14px 22px)}
+.curtain i:first-child{left:0}.curtain i:last-child{right:0}
+.open .curtain i:first-child{transform:translateX(-100%)}.open .curtain i:last-child{transform:translateX(100%)}
+.booth .go{position:absolute;z-index:4;left:50%;bottom:34px;transform:translateX(-50%);margin:0;white-space:nowrap}
+.booth .go:active{transform:translateX(-50%) translateY(3px)}
+.open .go{display:none}
+
+/* play */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#slots{display:flex;gap:6px}
+#slots b{width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--paper);border-radius:3px;font-weight:400;color:var(--mustard)}
+.shot{position:relative;background:var(--paper);padding:10px 10px 12px;border-radius:3px;box-shadow:0 8px 22px #0008}
+.shot .in{position:relative;aspect-ratio:4/3;overflow:hidden;background:#222}
+.ph,.fog{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ph{transition:filter .7s}.ph.blur{filter:blur(16px) saturate(.6)}
+.fog{touch-action:none;cursor:crosshair;transition:opacity .4s}
+#cap{color:var(--ink);text-align:center;min-height:26px;padding-top:8px}
+#hint{text-align:center;margin:14px 0 6px;min-height:26px}
+#ctl{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.opt{background:var(--paper);color:var(--ink);padding:12px;border-radius:4px;font-size:1rem}
+.opt.wrong{background:#6b2a2a;color:#caa;text-decoration:line-through}
+.bar{position:relative;height:30px;background:#1b2b2b;border:2px solid var(--paper);border-radius:4px}
+.zone{position:absolute;left:40%;width:20%;top:0;bottom:0;background:var(--mustard)}
+.mk{position:absolute;top:-6px;bottom:-6px;width:6px;background:var(--red);border:2px solid var(--paper);transform:translateX(-50%)}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.dark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .7s}
+.hid{position:absolute;font-size:1.6rem;line-height:1;background:none;padding:6px;transition:transform .4s,opacity .4s}
+.hid.got{transform:scale(1.8);opacity:0;pointer-events:none}
+.hl{position:absolute;inset:0;overflow:hidden}
+.ht{position:absolute;top:-14%;font-size:2rem;line-height:1;background:none;padding:8px;touch-action:manipulation;animation:fall linear forwards}
+@keyframes fall{to{top:104%}}
+#flash{position:fixed;inset:0;background:#fffdf5;opacity:0;pointer-events:none;z-index:9}
+#flash.f{animation:fl .55s}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+
+/* result */
+.slot{height:26px;background:#222;border:3px solid #d7dcdc;border-radius:6px;position:relative;z-index:2}
+.out{overflow:hidden;margin:-4px auto 0;width:min(300px,90%);padding-bottom:6px}
+#strip{display:block;width:100%;height:auto;box-shadow:0 8px 20px #0009}
+.eject{animation:ej 2.4s cubic-bezier(.2,.7,.2,1)}
+@keyframes ej{from{transform:translateY(-102%)}to{transform:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px;align-items:center}
+.sw{width:34px;height:34px;border:3px solid var(--paper);border-radius:50%}
+.sw[aria-pressed=true]{outline:3px solid var(--mustard);outline-offset:2px}
+.chip{background:transparent;color:var(--paper);border:2px solid var(--paper);padding:6px 12px;border-radius:20px}
+.chip[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.pick{width:48px;height:48px;padding:2px;background:var(--paper);border-radius:10px}.pick canvas{width:100%;height:100%;display:block}
+#secret{display:none;background:var(--paper);color:var(--ink);padding:16px;margin-top:14px;border-radius:3px;transform:rotate(-1deg);text-align:center}
+#secret.on{display:block}
+#secret p+p{margin-top:12px;text-align:right}
+#secret a{color:var(--red);font-weight:700}
+#note{text-align:center;color:var(--mustard);min-height:24px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- tampilan realistis ---- */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 18%,#6b4a36,#2a1a14 55%,#0e0908) fixed}
+h1{color:#ffe3a1;text-shadow:0 0 6px #ffb347,0 0 22px #ff7a1a99}
+.booth{height:480px}#intro .booth{height:480px}
+.booth{height:520px;border:0;border-radius:14px;padding:0;background-color:#120a07;box-shadow:0 30px 50px #000b,0 0 0 2px #000}
+/* bingkai kabinet kayu */
+.booth::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border:18px solid transparent;border-radius:14px;
+border-image:linear-gradient(90deg,#3b1f10,#8a5230 12%,#4a2815 50%,#8a5230 88%,#3b1f10) 18;box-shadow:inset 0 0 0 3px #c9a46a,inset 0 0 30px #000a}
+.sign{top:18px;left:18px;right:18px;padding:22px 10px;z-index:4;font-size:1.3rem;color:#5a1a12;text-shadow:0 1px 0 #fff8;border:9px solid #3b1f10;border-radius:10px;
+background:radial-gradient(circle,#fffbe6 0 2.5px,#ffcf5a 3.5px,#ffb02e55 6px,transparent 8px) -1px -1px/22px 16px repeat-x,
+radial-gradient(circle,#fffbe6 0 2.5px,#ffcf5a 3.5px,#ffb02e55 6px,transparent 8px) -1px 100%/22px 16px repeat-x,radial-gradient(#fff6d8,#f0c978);box-shadow:0 0 30px #ffb34788,0 8px 14px #0009}
+.curtain i{top:112px;bottom:54px;width:calc(50% - 18px);box-shadow:inset 0 30px 30px -10px #000c,inset 0 -40px 40px -20px #000a;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E"),repeating-linear-gradient(90deg,#3d060b 0,#8e141f 13px,#c42c38 19px,#7a0f19 29px,#2c0407 41px,#66101a 52px,#3d060b 61px)}
+.curtain i:first-child{left:18px}.curtain i:last-child{right:18px}
+.open .curtain i:first-child{transform:translateX(-90%)}.open .curtain i:last-child{transform:translateX(90%)}
+/* batang tirai kuningan */
+.curtain::before{content:"";position:absolute;z-index:3;top:106px;left:18px;right:18px;height:9px;background:linear-gradient(#fff0b8,#b8862f 45%,#4f3509)}
+.curtain::after{content:"";position:absolute;left:18px;right:18px;bottom:18px;height:36px;background:repeating-linear-gradient(90deg,#2b1a10 0 40px,#1d110a 40px 42px)}
+.booth .go{bottom:80px}
+.go,.go.alt{border-radius:8px;border:2px solid #7a5418;background:linear-gradient(#ffe9ad,#e0a93a 55%,#b67d1d);box-shadow:0 5px 0 #6b4710,0 10px 18px #0008}
+.go.alt{background:linear-gradient(#fff,#ddd6c8 55%,#b9b0a0);border-color:#777;box-shadow:0 5px 0 #6d665a,0 10px 18px #0008}
+/* layar kamera */
+.shot{transform:none;padding:54px 16px 20px;border-radius:18px;border:1px solid #000;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"),linear-gradient(160deg,#6d7072,#2c2e30 40%,#17181a);box-shadow:inset 0 2px 1px #fff5,0 20px 36px #000b}
+.shot::before{content:"";position:absolute;left:50%;z-index:2;top:12px;width:30px;height:30px;transform:translateX(-50%);border-radius:50%;border:4px solid #9a9da0;
+background:radial-gradient(circle at 35% 30%,#fff 0 2px,#4f7fb8 4px,#0b1426 9px,#000)}
+.shot::after{content:"";position:absolute;top:22px;right:20px;width:11px;height:11px;border-radius:50%;background:#ff3b30;box-shadow:0 0 10px #ff3b30}
+.shot .in{box-shadow:0 0 0 5px #050505,0 0 0 6px #555}
+#hint{position:relative;z-index:1;margin:26px auto 8px;max-width:34ch;padding:14px 18px;border:0;border-radius:12px;background:#f7ecd4;color:#3a2318;font-size:.95rem;line-height:1.6;text-wrap:balance;box-shadow:inset 0 0 0 4px #f7ecd4,inset 0 0 0 5px #b8862f,0 8px 18px #0008}
+.slot{background:linear-gradient(#000,#333);border:6px solid #8d9092;box-shadow:inset 0 3px 6px #000}
+</style>
+</head>
+<body>
+<main>
+
+<section id="intro" class="scene on">
+  <h1>Booth for Two</h1>
+  <p class="sub">Selesaikan 3 tantangan kecil untuk mencetak strip foto kita.</p>
+  <div class="booth">
+    <div class="sign">Foto Strip Berdua</div>
+    <div class="curtain"><i></i><i></i></div>
+    <button class="go" id="enter">Masuk booth</button>
+  </div>
+</section>
+
+<section id="play" class="scene">
+  <div class="top"><span id="rt"></span><div id="slots"></div></div>
+  <div class="shot"><div class="in" id="box"></div></div>
+  <p id="hint"></p>
+  <div id="ctl"></div>
+</section>
+
+<section id="result" class="scene">
+  <h1 id="rtitle"></h1>
+  <p class="sub" id="rsub"></p>
+  <div class="slot"></div>
+  <div class="out"><canvas id="strip"></canvas></div>
+  <p class="sub">Tap stiker untuk menambah, lalu geser di strip.</p>
+  <div class="tools" id="frames" aria-label="Warna frame"></div>
+  <div class="tools" id="stickers" aria-label="Stiker"></div>
+  <button class="go" id="dl">Unduh strip (PNG)</button>
+  <button class="go alt" id="sec" style="display:none">Buka pesan rahasia</button>
+  <div id="secret"></div>
+  <button class="go alt" id="again">Main lagi</button>
+  <p id="note"></p>
+</section>
+
+</main>
+<div id="flash"></div>
+
+<script>
+/* ====== EDIT BAGIAN INI ======
+   Taruh foto di folder yang sama dengan index.html di GitHub (foto1 ... foto3).
+   Ekstensi dicari otomatis: .jpg .jpeg .png .webp (huruf kecil / BESAR). Tulis nama TANPA ekstensi juga boleh.
+   type: 'wipe' (gosok layar) | 'spotlight' (cari hati tersembunyi) | 'hearts' (tangkap hati)
+   Jumlah foto boleh diubah, strip menyesuaikan. */
+const CONFIG = {
+  names: 'Kita Berdua',
+  secret: "To My Baby, Sameer Kazka A new year has arrived and this time it feels a little more special knowing it's our first one together. It's lovely to think that this is only the beginning of so many occasions we'll get to share. Out of all the things that could have happened, I'm especially glad that we found our way to each other. \n\n Thank you for being someone I can cherish sooo dearly. I hope life treats you kindly this year. May you find success in the things you work hard for and happiness in places you least expect. You deserve a great many wonderful things and I sincerely hope you get to experience them. Happy New Year, my love. I'm ever so glad it's you. \n\n",
+  sign: { text: 'To My Baby,', name: '@jeblongss', url: 'https://claude.ai/artifact/Mja6FEWjaLNzDq9QX7r7pk' },
+  titles: { all: 'Partner in Crime', half: 'Duo Menggemaskan', low: 'Masih Malu-malu' },
+  photos: [
+    { src: 'foto1', type: 'wipe' },
+    { src: 'foto2', type: 'spotlight' },
+    { src: 'foto3', type: 'hearts' }
+  ]
+};
+/* ============================= */
+
+const $ = s => document.querySelector(s);
+const N = CONFIG.photos.length;
+let imgs = [], round = 0, stars = 0, res = [], frame = 0, placed = [], sel = null;
+const FRAMES = [
+  { bg: '#141414', fg: '#f3ead7' }, { bg: '#a4202b', fg: '#fff4dc' },
+  { bg: '#f3ead7', fg: '#141414' }, { bg: '#0f4c4a', fg: '#e8b13a' }
+];
+function rnd(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---- stiker imut ---- */
+const INK = '#4a2c35', TAU = Math.PI * 2;
+const path = d => new Path2D(d);
+const circle = (cx, cy, r) => { const p = new Path2D(); p.arc(cx, cy, r, 0, TAU); return p; };
+const oval = (cx, cy, rx, ry, a = 0) => { const p = new Path2D(); p.ellipse(cx, cy, rx, ry, a, 0, TAU); return p; };
+const HEART = 'M0 38C-60 2-48-42-22-38C-10-36-2-28 0-20C2-28 10-36 22-38C48-42 60 2 0 38Z';
+const star = () => {
+  const p = new Path2D();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 25 : 46;
+    p.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  p.closePath(); return p;
+};
+
+// Tiap bentuk: daftar [path, warna], lalu posisi wajah [x, y]
+const SHAPES = {
+  heart: c => [[[path(HEART), c]], [0, -4]],
+  star: c => [[[star(), c]], [0, 4]],
+  flower: c => [[...[0, 1, 2, 3, 4].map(i => {
+    const a = -Math.PI / 2 + i * TAU / 5;
+    return [circle(Math.cos(a) * 25, Math.sin(a) * 25, 19), c];
+  }), [circle(0, 0, 22), '#ffe27a']], [0, 0]],
+  bear: c => [[[circle(-28, -26, 16), c], [circle(28, -26, 16), c], [circle(0, 4, 38), c], [oval(0, 18, 17, 13), '#fff1dc']], [0, 4]],
+  bunny: c => [[[oval(-17, -28, 11, 27, -.18), c], [oval(17, -28, 11, 27, .18), c], [circle(0, 12, 32), c]], [0, 12]],
+  cat: c => [[[path('M-36-8L-34-44L-8-26Z'), c], [path('M36-8L34-44L8-26Z'), c], [oval(0, 6, 40, 34), c]], [0, 6]],
+  chick: c => [[[oval(0, -36, 6, 11, .4), c], [circle(0, 4, 37), c], [path('M-7 14L7 14L0 23Z'), '#ff9b42']], [0, 3]],
+  cloud: c => [[[circle(-24, 8, 22), c], [circle(2, -8, 29), c], [circle(27, 9, 21), c], [oval(0, 17, 40, 17), c]], [1, 6]],
+  bow: c => [[[path('M0 0C-20-34-50-30-44 0C-50 30-20 34 0 0Z'), c], [path('M0 0C20-34 50-30 44 0C50 30 20 34 0 0Z'), c], [circle(0, 0, 13), c]], null],
+  cherry: c => [[[path('M-20 8Q-8-28 12-40Q14-14 22 10L17 11Q9-12 8-28Q-6-14-15 9Z'), '#5b9b55'], [circle(-19, 21, 20), c], [circle(22, 23, 20), c]], null],
+  cupcake: c => [[[path('M-30 4L30 4L22 40L-22 40Z'), '#f2b56b'], [path('M-38 8C-42-14-24-18-20-20C-18-42 18-42 20-20C32-20 42-8 38 8Z'), c], [circle(0, -36, 8), '#e8455d']], [0, -7]],
+  balloon: c => [[[path('M-2 25Q10 34-3 47L1 48Q15 34 2 25Z'), INK], [path('M0 22L-7 31L7 31Z'), c], [oval(0, -10, 31, 35), c]], [0, -9]]
+};
+
+const STICKERS = {
+  hati: { label: 'Hati', items: [['heart', '#ff8fb1'], ['heart', '#ff5d73'], ['heart', '#c9a7ff']] },
+  bintang: { label: 'Bintang', items: [['star', '#ffd84d'], ['star', '#ffb38a'], ['cloud', '#cfeaff']] },
+  bunga: { label: 'Bunga', items: [['flower', '#ff9ec4'], ['flower', '#ffffff'], ['flower', '#b9a4ff']] },
+  bestie: { label: 'Bestie', items: [['cat', '#ffc27a'], ['bunny', '#ffffff'], ['cat', '#c8ced8']] },
+  lucu: { label: 'Lucu', items: [['bear', '#d9a273'], ['bow', '#ff7aa8'], ['chick', '#ffe45c'], ['cherry', '#f0455f']] },
+  pesta: { label: 'Pesta', items: [['balloon', '#8fd3ff'], ['cupcake', '#ffa6c9'], ['balloon', '#ff8a7a']] }
+};
+
+function sticker(x, [shape, color], size) {
+  const [parts, face] = SHAPES[shape](color);
+  x.save(); x.scale(size / 100, size / 100); x.lineJoin = x.lineCap = 'round';
+  // tepi putih seperti stiker potong, dengan bayangan tipis
+  x.shadowColor = '#0005'; x.shadowBlur = 5; x.shadowOffsetY = 2;
+  x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 15;
+  parts.forEach(([p]) => { x.stroke(p); x.fill(p); });
+  x.shadowColor = 'transparent'; x.strokeStyle = INK; x.lineWidth = 6;
+  parts.forEach(([p]) => x.stroke(p));
+  parts.forEach(([p, c]) => { x.fillStyle = c; x.fill(p); });
+  if (face) {
+    x.translate(face[0], face[1]);
+    for (const s of [-1, 1]) {
+      x.fillStyle = INK; x.fill(circle(s * 11, 0, 4.5));
+      x.fillStyle = '#fff'; x.fill(circle(s * 11 + 1.5, -1.5, 1.6));
+      x.fillStyle = 'rgba(255,90,120,.45)'; x.fill(oval(s * 19, 8, 6, 3.5));
+    }
+    if (shape !== 'chick') { x.lineWidth = 2.6; x.stroke(path('M-5 6Q-2.5 11 0 6Q2.5 11 5 6')); }
+  }
+  x.restore();
+}
+
+function show(id) { document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function hint(t) { $('#hint').textContent = t; }
+/* ---- bunyi jepretan, dibuat langsung tanpa file audio ---- */
+let audio = null;
+function unlockAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  audio = audio || new AC(); audio.resume();
+}
+function shutter() {
+  if (!audio) return;
+  const t0 = audio.currentTime + .02;
+  // derau pendek yang disaring = klik mekanik
+  const click = (delay, dur, freq, vol) => {
+    const len = Math.floor(audio.sampleRate * dur), buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+    const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+    src.buffer = buf; filter.type = 'bandpass'; filter.frequency.value = freq; filter.Q.value = 1.2; gain.gain.value = vol;
+    src.connect(filter).connect(gain).connect(audio.destination); src.start(t0 + delay);
+  };
+  click(0, .045, 3800, 2.4);    // "ce"
+  click(.13, .07, 1800, 2.8);   // "krek"
+  click(.15, .09, 700, 2);
+  click(.19, .04, 3000, 1.2);
+}
+function flash() { shutter(); const f = $('#flash'); f.classList.remove('f'); void f.offsetWidth; f.classList.add('f'); }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ---- load photos into 600x450 canvases (placeholder if file missing) ---- */
+function load(p, i) {
+  return new Promise(ok => {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 450; c.className = 'ph';
+    const x = c.getContext('2d'), img = new Image();
+    img.onload = () => {
+      const r = Math.max(600 / img.width, 450 / img.height), w = img.width * r, h = img.height * r;
+      x.drawImage(img, (600 - w) / 2, (450 - h) / 2, w, h); ok(c);
+    };
+    const fallback = () => {
+      const g = x.createLinearGradient(0, 0, 600, 450), hue = [20, 170, 45, 340][i % 4];
+      g.addColorStop(0, `hsl(${hue},55%,62%)`); g.addColorStop(1, `hsl(${hue + 40},55%,38%)`);
+      x.fillStyle = g; x.fillRect(0, 0, 600, 450);
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '34px "Special Elite",monospace';
+      x.fillText('Taruh ' + p.src, 300, 235); ok(c);
+    };
+    const m = p.src.match(/^(.*?)(\.[a-z0-9]+)?$/i), base = m[1];
+    const exts = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG', '.WEBP'];
+    const tries = (m[2] ? [p.src] : []).concat(exts.map(e => base + e));
+    let k = 0;
+    img.onerror = () => { if (++k < tries.length) img.src = tries[k]; else fallback(); };
+    img.src = tries[0];
+  });
+}
+
+/* ---- challenges: each resolves true if player earns a star ---- */
+function wipe(box) {
+  return new Promise(done => {
+    const f = document.createElement('canvas'); f.width = 300; f.height = 225; f.className = 'fog';
+    const c = f.getContext('2d');
+    c.fillStyle = '#b9c2c2'; c.fillRect(0, 0, 300, 225);
+    c.fillStyle = 'rgba(255,255,255,.3)'; for (let i = 0; i < 500; i++) c.fillRect(Math.random() * 300, Math.random() * 225, 2, 2);
+    c.font = '19px "Special Elite",monospace'; c.fillStyle = '#4c5a5a'; c.textAlign = 'center'; c.fillText('Gosok untuk mencetak', 150, 118);
+    box.appendChild(f); hint('Gosok layar sampai foto jelas. Di bawah 10 detik dapat bintang.');
+    const t0 = Date.now(); let down = false, fin = false, n = 0;
+    const pos = e => { const r = f.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 300, (e.clientY - r.top) / r.height * 225]; };
+    const check = () => {
+      const d = c.getImageData(0, 0, 300, 225).data; let t = 0;
+      for (let i = 3; i < d.length; i += 16) if (d[i] < 20) t++;
+      if (t / (d.length / 16) > .55) { fin = true; f.style.opacity = 0; setTimeout(() => { f.remove(); done(Date.now() - t0 < 10000); }, 400); }
+    };
+    const erase = e => {
+      if (!down || fin) return; const [x, y] = pos(e);
+      c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(x, y, 22, 0, 7); c.fill();
+      if (++n % 10 === 0) check();
+    };
+    f.onpointerdown = e => { down = true; f.setPointerCapture(e.pointerId); erase(e); };
+    f.onpointermove = erase; f.onpointerup = () => down = false;
+  });
+}
+
+function spotlight(box, p, img) {
+  return new Promise(done => {
+    const W = 300, H = 225, t0 = Date.now(); let found = 0, alive = true;
+    const hl = document.createElement('div'); hl.className = 'hl';
+    const dk = document.createElement('canvas'); dk.width = W; dk.height = H; dk.className = 'dark';
+    const c = dk.getContext('2d');
+    const light = (x, y) => {
+      c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+      c.fillStyle = 'rgba(8,12,12,.94)'; c.fillRect(0, 0, W, H);
+      const g = c.createRadialGradient(x, y, 8, x, y, 58);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalCompositeOperation = 'destination-out'; c.fillStyle = g; c.beginPath(); c.arc(x, y, 58, 0, 7); c.fill();
+    };
+    light(W / 2, H / 2);
+    for (let i = 0; i < 3; i++) {
+      const h = document.createElement('button'); h.className = 'hid'; h.textContent = '❤️'; h.setAttribute('aria-label', 'Hati tersembunyi');
+      h.style.left = (8 + i * 30 + Math.random() * 14) + '%'; h.style.top = (10 + Math.random() * 72) + '%';
+      h.onpointerdown = () => {
+        if (!alive || h.dataset.x) return; h.dataset.x = 1; h.classList.add('got'); found++; hint(`Hati: ${found} dari 3`);
+        if (found === 3) {
+          alive = false; dk.style.opacity = 0;
+          setTimeout(() => { hl.remove(); dk.remove(); box.onpointermove = null; box.style.touchAction = ''; done(Date.now() - t0 < 20000); }, 700);
+        }
+      };
+      hl.appendChild(h);
+    }
+    box.append(hl, dk); box.style.touchAction = 'none';
+    box.onpointermove = e => {
+      if (!alive) return; const r = box.getBoundingClientRect();
+      light((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
+    };
+    hint('Gerakkan jari atau kursor untuk menyorot foto. Cari 3 hati tersembunyi, di bawah 20 detik dapat bintang.');
+  });
+}
+
+function hearts(box, p, img) {
+  return new Promise(done => {
+    const NEED = 8, t0 = Date.now(); let got = 0, alive = true;
+    img.style.filter = 'blur(16px) saturate(.6)';
+    const layer = document.createElement('div'); layer.className = 'hl'; box.appendChild(layer);
+    hint('Tangkap 8 hati yang jatuh dengan tap. Di bawah 15 detik dapat bintang.');
+    const spawn = () => {
+      if (!alive) return;
+      const h = document.createElement('button'); h.className = 'ht'; h.textContent = '❤️'; h.setAttribute('aria-label', 'Hati');
+      h.style.left = (5 + Math.random() * 78) + '%'; h.style.animationDuration = (2.2 + Math.random() * 1.2) + 's';
+      h.onpointerdown = () => {
+        if (!alive || h.dataset.x) return; h.dataset.x = 1; h.remove(); got++;
+        img.style.filter = `blur(${16 - got * 2}px) saturate(${.6 + got * .05})`; hint(`Hati: ${got} dari ${NEED}`);
+        if (got >= NEED) { alive = false; clearInterval(iv); img.style.filter = ''; layer.remove(); setTimeout(() => done(Date.now() - t0 < 15000), 500); }
+      };
+      layer.appendChild(h); setTimeout(() => h.remove(), 3800);
+    };
+    const iv = setInterval(spawn, 550); spawn();
+  });
+}
+const GAMES = { wipe, spotlight, hearts };
+
+/* ---- game flow ---- */
+function slots() {
+  $('#slots').innerHTML = CONFIG.photos.map((_, i) => `<b>${res[i] === true ? '★' : res[i] === false ? '☆' : ''}</b>`).join('');
+}
+function start() { round = 0; stars = 0; res = []; slots(); show('play'); next(); }
+
+async function next() {
+  const p = CONFIG.photos[round], box = $('#box'), img = imgs[round];
+  $('#rt').textContent = `Foto ${round + 1} dari ${N}`;
+  box.innerHTML = ''; $('#ctl').innerHTML = ''; hint('');
+  img.classList.remove('blur'); box.appendChild(img);
+  const star = await (GAMES[p.type] || wipe)(box, p, img);
+  flash(); if (star) stars++; res.push(star); slots();
+  hint(star ? 'Dapat bintang!' : 'Tercetak, tanpa bintang.');
+  const last = round === N - 1;
+  $('#ctl').innerHTML = `<button class="go" id="nx">${last ? 'Cetak strip' : 'Foto berikutnya'}</button>`;
+  $('#nx').onclick = () => { round++; last ? finish() : next(); };
+}
+
+/* ---- strip ---- */
+function drawStrip() {
+  const W = 480, pad = 30, pw = 420, ph = 315, gap = 18, foot = 140, H = pad + N * ph + (N - 1) * gap + foot;
+  const cv = $('#strip'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), F = FRAMES[frame];
+  x.fillStyle = F.bg; x.fillRect(0, 0, W, H);
+  imgs.forEach((im, i) => {
+    const y = pad + i * (ph + gap);
+    x.drawImage(im, pad, y, pw, ph);
+    const v = x.createRadialGradient(W / 2, y + ph / 2, ph * .35, W / 2, y + ph / 2, pw * .65);
+    v.addColorStop(0, 'rgba(40,20,0,0)'); v.addColorStop(1, 'rgba(30,12,0,.38)');
+    x.fillStyle = v; x.fillRect(pad, y, pw, ph);
+    const g = rnd(i + 11);
+    for (let n = 0; n < 2600; n++) { x.fillStyle = n % 2 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.12)'; x.fillRect(pad + g() * (pw - 2), y + g() * (ph - 2), 1.5, 1.5); }
+    x.strokeStyle = F.fg; x.globalAlpha = .35; x.lineWidth = 2; x.strokeRect(pad, y, pw, ph); x.globalAlpha = 1;
+  });
+  placed.forEach(p => {
+    x.save(); x.translate(p.x, p.y);
+    sticker(x, p.item, p.size);
+    if (p === sel) { x.setLineDash([6, 5]); x.lineWidth = 3; x.strokeStyle = '#e8b13a'; x.strokeRect(-p.size * .6, -p.size * .6, p.size * 1.2, p.size * 1.2); }
+    x.restore();
+  });
+  const title = stars === N ? CONFIG.titles.all : stars >= N / 2 ? CONFIG.titles.half : CONFIG.titles.low;
+  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fy = H - foot; x.fillStyle = F.fg; x.textAlign = 'center';
+  x.font = '30px "Bowlby One",Impact,sans-serif'; x.fillText(title, W / 2, fy + 58);
+  x.font = '19px "Special Elite","Courier New",monospace'; x.fillText(CONFIG.names + '  ·  ' + date, W / 2, fy + 92);
+  x.fillText('★'.repeat(stars) + '☆'.repeat(N - stars), W / 2, fy + 120);
+}
+
+function finish() {
+  show('result');
+  const title = stars === N ? CONFIG.titles.all : stars >= N / 2 ? CONFIG.titles.half : CONFIG.titles.low;
+  $('#rtitle').textContent = title; $('#rsub').textContent = `${stars} dari ${N} bintang`;
+  const sc = $('#secret'); sc.classList.remove('on'); sc.textContent = '';
+  const m = document.createElement('p'); m.textContent = CONFIG.secret;
+  const sg = document.createElement('p'); sg.append(CONFIG.sign.text, document.createElement('br'));
+  const a = document.createElement('a'); a.href = CONFIG.sign.url; a.textContent = CONFIG.sign.name; a.target = '_blank'; a.rel = 'noopener';
+  sg.append(a); sc.append(m, sg);
+  $('#sec').style.display = stars === N ? 'block' : 'none'; $('#note').textContent = '';
+  frame = 0; placed = []; sel = null; tools(); drawStrip();
+  const s = $('#strip'); s.classList.remove('eject'); void s.offsetWidth; s.classList.add('eject');
+}
+
+function tools() {
+  $('#frames').innerHTML = ''; $('#stickers').innerHTML = '';
+  FRAMES.forEach((f, i) => {
+    const b = document.createElement('button'); b.className = 'sw'; b.style.background = f.bg;
+    b.setAttribute('aria-label', 'Frame ' + (i + 1)); b.setAttribute('aria-pressed', i === frame);
+    b.onclick = () => { frame = i; tools(); drawStrip(); }; $('#frames').appendChild(b);
+  });
+  Object.values(STICKERS).flatMap(v => v.items.map(item => [v.label, item])).forEach(([label, item]) => {
+    const b = document.createElement('button'); b.className = 'pick'; b.setAttribute('aria-label', 'Tambah stiker ' + label);
+    const icon = document.createElement('canvas'); icon.width = icon.height = 80;
+    const x = icon.getContext('2d'); x.translate(40, 40); sticker(x, item, 66); b.append(icon);
+    b.onclick = () => addSticker(item); $('#stickers').appendChild(b);
+  });
+  [['Besarkan', () => sel && (sel.size = Math.min(160, sel.size * 1.2))],
+   ['Kecilkan', () => sel && (sel.size = Math.max(30, sel.size / 1.2))],
+   ['Hapus', () => { placed = placed.filter(p => p !== sel); sel = null; }],
+   ['Hapus semua', () => { placed = []; sel = null; }]
+  ].forEach(([label, act]) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = label;
+    b.onclick = () => { act(); drawStrip(); }; $('#stickers').appendChild(b);
+  });
+}
+
+/* ---- taruh dan geser stiker ---- */
+function addSticker(item) {
+  const i = placed.length % N, right = Math.floor(placed.length / N) % 2 === 0;
+  sel = { item, size: 70, x: right ? 405 : 75, y: 75 + i * 333 };
+  placed.push(sel); drawStrip();
+}
+const strip = $('#strip');
+const at = e => { const r = strip.getBoundingClientRect(), k = strip.width / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+const hit = q => [...placed].reverse().find(p => Math.abs(p.x - q.x) < p.size * .6 && Math.abs(p.y - q.y) < p.size * .6);
+let drag = null;
+// halaman tetap bisa digulir, kecuali saat jari menyentuh stiker
+strip.addEventListener('touchstart', e => { if (hit(at(e.touches[0]))) e.preventDefault(); }, { passive: false });
+strip.onpointerdown = e => {
+  const q = at(e); sel = hit(q) || null;
+  if (sel) { drag = { dx: sel.x - q.x, dy: sel.y - q.y }; placed = placed.filter(p => p !== sel).concat(sel); strip.setPointerCapture(e.pointerId); }
+  drawStrip();
+};
+strip.onpointermove = e => {
+  if (!drag || !sel) return; const q = at(e);
+  sel.x = Math.max(0, Math.min(strip.width, q.x + drag.dx)); sel.y = Math.max(0, Math.min(strip.height, q.y + drag.dy));
+  drawStrip();
+};
+strip.onpointerup = strip.onpointercancel = () => drag = null;
+
+$('#dl').onclick = () => {
+  const fail = () => $('#note').textContent = 'Unduh diblokir browser karena foto dibuka dari file lokal. Buka lewat hosting atau Live Server, atau cukup screenshot strip.';
+  sel = null; drawStrip();
+  try {
+    $('#strip').toBlob(b => {
+      if (!b) return fail();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'booth-for-two.png'; a.click();
+    });
+  } catch (e) { fail(); }
+};
+$('#sec').onclick = () => $('#secret').classList.add('on');
+$('#again').onclick = start;
+
+$('#enter').onclick = async () => {
+  unlockAudio();
+  $('#intro .booth').classList.add('open');
+  const loaded = Promise.all(CONFIG.photos.map(load));
+  const [l] = await Promise.all([loaded, new Promise(r => setTimeout(r, 1000))]);
+  imgs = l; start();
+};
+</script>
+</body>
+</html>
