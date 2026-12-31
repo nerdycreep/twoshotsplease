@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -77,6 +77,7 @@ background:repeating-linear-gradient(90deg,var(--red) 0 14px,var(--red2) 14px 22
 .pick{width:48px;height:48px;padding:2px;background:var(--paper);border-radius:10px}.pick canvas{width:100%;height:100%;display:block}
 #secret{display:none;background:var(--paper);color:var(--ink);padding:16px;margin-top:14px;border-radius:3px;transform:rotate(-1deg);text-align:center}
 #secret.on{display:block}
+#secret p:first-child{white-space:pre-line;text-align:left}
 #secret p+p{margin-top:12px;text-align:right}
 #secret a{color:var(--red);font-weight:700}
 #note{text-align:center;color:var(--mustard);min-height:24px;margin-top:8px}
@@ -118,12 +119,12 @@ background:radial-gradient(circle at 35% 30%,#fff 0 2px,#4f7fb8 4px,#0b1426 9px,
 <main>
 
 <section id="intro" class="scene on">
-  <h1>Booth for Two</h1>
-  <p class="sub">Selesaikan 3 tantangan kecil untuk mencetak strip foto kita.</p>
+  <h1>The Two of Us</h1>
+  <p class="sub">Three little challenges stand between us and a keepsake worth keeping. A little something to celebrate the lovely business of being us.</p>
   <div class="booth">
-    <div class="sign">Foto Strip Berdua</div>
+    <div class="sign">Our Little Corner</div>
     <div class="curtain"><i></i><i></i></div>
-    <button class="go" id="enter">Masuk booth</button>
+    <button class="go" id="enter">Come find me inside!</button>
   </div>
 </section>
 
@@ -139,13 +140,13 @@ background:radial-gradient(circle at 35% 30%,#fff 0 2px,#4f7fb8 4px,#0b1426 9px,
   <p class="sub" id="rsub"></p>
   <div class="slot"></div>
   <div class="out"><canvas id="strip"></canvas></div>
-  <p class="sub">Tap stiker untuk menambah, lalu geser di strip.</p>
-  <div class="tools" id="frames" aria-label="Warna frame"></div>
-  <div class="tools" id="stickers" aria-label="Stiker"></div>
-  <button class="go" id="dl">Unduh strip (PNG)</button>
-  <button class="go alt" id="sec" style="display:none">Buka pesan rahasia</button>
+  <p class="sub">Choose a little decoration and drag it onto our photo strip!</p>
+  <div class="tools" id="frames" aria-label="Frame color"></div>
+  <div class="tools" id="stickers" aria-label="Stickers"></div>
+  <button class="go" id="dl">Download Strip (PNG)</button>
+  <button class="go alt" id="sec" style="display:none">Open Your Love Letter</button>
   <div id="secret"></div>
-  <button class="go alt" id="again">Main lagi</button>
+  <button class="go alt" id="again">One More Round?</button>
   <p id="note"></p>
 </section>
 
@@ -159,10 +160,10 @@ background:radial-gradient(circle at 35% 30%,#fff 0 2px,#4f7fb8 4px,#0b1426 9px,
    type: 'wipe' (gosok layar) | 'spotlight' (cari hati tersembunyi) | 'hearts' (tangkap hati)
    Jumlah foto boleh diubah, strip menyesuaikan. */
 const CONFIG = {
-  names: 'Kita Berdua',
-  secret: "To My Baby, Sameer Kazka A new year has arrived and this time it feels a little more special knowing it's our first one together. It's lovely to think that this is only the beginning of so many occasions we'll get to share. Out of all the things that could have happened, I'm especially glad that we found our way to each other. \n\n Thank you for being someone I can cherish sooo dearly. I hope life treats you kindly this year. May you find success in the things you work hard for and happiness in places you least expect. You deserve a great many wonderful things and I sincerely hope you get to experience them. Happy New Year, my love. I'm ever so glad it's you. \n\n",
+  names: 'The Best Part of Every Year',
+  secret: "To my baby, Sameer Kazka\n\nA new year has arrived and this time it feels a little more special knowing it's our first one together. It's lovely to think that this is only the beginning of so many occasions we'll get to share. Out of all the things that could have happened, I'm especially glad that we found our way to each other.\n\nThank you for being someone I can cherish sooo dearly. I hope life treats you kindly this year. May you find success in the things you work hard for and happiness in places you least expect. You deserve a great many wonderful things and I sincerely hope you get to experience them. Happy New Year, my love. I'm ever so glad it's you.\n\nWith all my love,\nYours always.",
   sign: { text: 'To My Baby,', name: '@jeblongss', url: 'https://claude.ai/artifact/Mja6FEWjaLNzDq9QX7r7pk' },
-  titles: { all: 'Partner in Crime', half: 'Duo Menggemaskan', low: 'Masih Malu-malu' },
+  titles: { all: 'The Two of Us', half: 'The Two of Us', low: 'Still a Little Shy' },
   photos: [
     { src: 'foto1', type: 'wipe' },
     { src: 'foto2', type: 'spotlight' },
@@ -215,12 +216,12 @@ const SHAPES = {
 };
 
 const STICKERS = {
-  hati: { label: 'Hati', items: [['heart', '#ff8fb1'], ['heart', '#ff5d73'], ['heart', '#c9a7ff']] },
-  bintang: { label: 'Bintang', items: [['star', '#ffd84d'], ['star', '#ffb38a'], ['cloud', '#cfeaff']] },
-  bunga: { label: 'Bunga', items: [['flower', '#ff9ec4'], ['flower', '#ffffff'], ['flower', '#b9a4ff']] },
+  hati: { label: 'Hearts', items: [['heart', '#ff8fb1'], ['heart', '#ff5d73'], ['heart', '#c9a7ff']] },
+  bintang: { label: 'Stars', items: [['star', '#ffd84d'], ['star', '#ffb38a'], ['cloud', '#cfeaff']] },
+  bunga: { label: 'Flowers', items: [['flower', '#ff9ec4'], ['flower', '#ffffff'], ['flower', '#b9a4ff']] },
   bestie: { label: 'Bestie', items: [['cat', '#ffc27a'], ['bunny', '#ffffff'], ['cat', '#c8ced8']] },
-  lucu: { label: 'Lucu', items: [['bear', '#d9a273'], ['bow', '#ff7aa8'], ['chick', '#ffe45c'], ['cherry', '#f0455f']] },
-  pesta: { label: 'Pesta', items: [['balloon', '#8fd3ff'], ['cupcake', '#ffa6c9'], ['balloon', '#ff8a7a']] }
+  lucu: { label: 'Cute', items: [['bear', '#d9a273'], ['bow', '#ff7aa8'], ['chick', '#ffe45c'], ['cherry', '#f0455f']] },
+  pesta: { label: 'Party', items: [['balloon', '#8fd3ff'], ['cupcake', '#ffa6c9'], ['balloon', '#ff8a7a']] }
 };
 
 function sticker(x, [shape, color], size) {
@@ -286,7 +287,7 @@ function load(p, i) {
       g.addColorStop(0, `hsl(${hue},55%,62%)`); g.addColorStop(1, `hsl(${hue + 40},55%,38%)`);
       x.fillStyle = g; x.fillRect(0, 0, 600, 450);
       x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '34px "Special Elite",monospace';
-      x.fillText('Taruh ' + p.src, 300, 235); ok(c);
+      x.fillText('Add ' + p.src, 300, 235); ok(c);
     };
     const m = p.src.match(/^(.*?)(\.[a-z0-9]+)?$/i), base = m[1];
     const exts = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.JPEG', '.PNG', '.WEBP'];
@@ -304,8 +305,8 @@ function wipe(box) {
     const c = f.getContext('2d');
     c.fillStyle = '#b9c2c2'; c.fillRect(0, 0, 300, 225);
     c.fillStyle = 'rgba(255,255,255,.3)'; for (let i = 0; i < 500; i++) c.fillRect(Math.random() * 300, Math.random() * 225, 2, 2);
-    c.font = '19px "Special Elite",monospace'; c.fillStyle = '#4c5a5a'; c.textAlign = 'center'; c.fillText('Gosok untuk mencetak', 150, 118);
-    box.appendChild(f); hint('Gosok layar sampai foto jelas. Di bawah 10 detik dapat bintang.');
+    c.font = '19px "Special Elite",monospace'; c.fillStyle = '#4c5a5a'; c.textAlign = 'center'; c.fillText('Unveil Our Moment', 150, 118);
+    box.appendChild(f); hint('Swipe away until our picture comes into focus. Finish in under 10 seconds and earn yourself a little star!');
     const t0 = Date.now(); let down = false, fin = false, n = 0;
     const pos = e => { const r = f.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 300, (e.clientY - r.top) / r.height * 225]; };
     const check = () => {
@@ -338,10 +339,10 @@ function spotlight(box, p, img) {
     };
     light(W / 2, H / 2);
     for (let i = 0; i < 3; i++) {
-      const h = document.createElement('button'); h.className = 'hid'; h.textContent = '❤️'; h.setAttribute('aria-label', 'Hati tersembunyi');
+      const h = document.createElement('button'); h.className = 'hid'; h.textContent = '❤️'; h.setAttribute('aria-label', 'Hidden heart');
       h.style.left = (8 + i * 30 + Math.random() * 14) + '%'; h.style.top = (10 + Math.random() * 72) + '%';
       h.onpointerdown = () => {
-        if (!alive || h.dataset.x) return; h.dataset.x = 1; h.classList.add('got'); found++; hint(`Hati: ${found} dari 3`);
+        if (!alive || h.dataset.x) return; h.dataset.x = 1; h.classList.add('got'); found++; hint(`Hearts: ${found} out of 3`);
         if (found === 3) {
           alive = false; dk.style.opacity = 0;
           setTimeout(() => { hl.remove(); dk.remove(); box.onpointermove = null; box.style.touchAction = ''; done(Date.now() - t0 < 20000); }, 700);
@@ -354,7 +355,7 @@ function spotlight(box, p, img) {
       if (!alive) return; const r = box.getBoundingClientRect();
       light((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
     };
-    hint('Gerakkan jari atau kursor untuk menyorot foto. Cari 3 hati tersembunyi, di bawah 20 detik dapat bintang.');
+    hint('Move your finger or cursor to shine a light on our picture. Find 3 hidden hearts in under 20 seconds and earn yourself a little star!');
   });
 }
 
@@ -363,14 +364,14 @@ function hearts(box, p, img) {
     const NEED = 8, t0 = Date.now(); let got = 0, alive = true;
     img.style.filter = 'blur(16px) saturate(.6)';
     const layer = document.createElement('div'); layer.className = 'hl'; box.appendChild(layer);
-    hint('Tangkap 8 hati yang jatuh dengan tap. Di bawah 15 detik dapat bintang.');
+    hint('Tap to catch 8 falling hearts. Do it in under 15 seconds and earn yourself a little star!');
     const spawn = () => {
       if (!alive) return;
-      const h = document.createElement('button'); h.className = 'ht'; h.textContent = '❤️'; h.setAttribute('aria-label', 'Hati');
+      const h = document.createElement('button'); h.className = 'ht'; h.textContent = '❤️'; h.setAttribute('aria-label', 'Heart');
       h.style.left = (5 + Math.random() * 78) + '%'; h.style.animationDuration = (2.2 + Math.random() * 1.2) + 's';
       h.onpointerdown = () => {
         if (!alive || h.dataset.x) return; h.dataset.x = 1; h.remove(); got++;
-        img.style.filter = `blur(${16 - got * 2}px) saturate(${.6 + got * .05})`; hint(`Hati: ${got} dari ${NEED}`);
+        img.style.filter = `blur(${16 - got * 2}px) saturate(${.6 + got * .05})`; hint(`Hearts: ${got} out of ${NEED}`);
         if (got >= NEED) { alive = false; clearInterval(iv); img.style.filter = ''; layer.remove(); setTimeout(() => done(Date.now() - t0 < 15000), 500); }
       };
       layer.appendChild(h); setTimeout(() => h.remove(), 3800);
@@ -388,14 +389,14 @@ function start() { round = 0; stars = 0; res = []; slots(); show('play'); next()
 
 async function next() {
   const p = CONFIG.photos[round], box = $('#box'), img = imgs[round];
-  $('#rt').textContent = `Foto ${round + 1} dari ${N}`;
+  $('#rt').textContent = `${round + 1} out of ${N}`;
   box.innerHTML = ''; $('#ctl').innerHTML = ''; hint('');
   img.classList.remove('blur'); box.appendChild(img);
   const star = await (GAMES[p.type] || wipe)(box, p, img);
   flash(); if (star) stars++; res.push(star); slots();
-  hint(star ? 'Dapat bintang!' : 'Tercetak, tanpa bintang.');
+  hint(star ? 'You earned a little star!' : 'Our picture is ready, but no star this time.');
   const last = round === N - 1;
-  $('#ctl').innerHTML = `<button class="go" id="nx">${last ? 'Cetak strip' : 'Foto berikutnya'}</button>`;
+  $('#ctl').innerHTML = `<button class="go" id="nx">${last ? 'Print Our Strip' : 'Next Photo'}</button>`;
   $('#nx').onclick = () => { round++; last ? finish() : next(); };
 }
 
@@ -421,7 +422,7 @@ function drawStrip() {
     x.restore();
   });
   const title = stars === N ? CONFIG.titles.all : stars >= N / 2 ? CONFIG.titles.half : CONFIG.titles.low;
-  const date = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
   const fy = H - foot; x.fillStyle = F.fg; x.textAlign = 'center';
   x.font = '30px "Bowlby One",Impact,sans-serif'; x.fillText(title, W / 2, fy + 58);
   x.font = '19px "Special Elite","Courier New",monospace'; x.fillText(CONFIG.names + '  ·  ' + date, W / 2, fy + 92);
@@ -431,12 +432,10 @@ function drawStrip() {
 function finish() {
   show('result');
   const title = stars === N ? CONFIG.titles.all : stars >= N / 2 ? CONFIG.titles.half : CONFIG.titles.low;
-  $('#rtitle').textContent = title; $('#rsub').textContent = `${stars} dari ${N} bintang`;
+  $('#rtitle').textContent = title; $('#rsub').textContent = `Congrats! ${stars} out of ${N} stars collected.`;
   const sc = $('#secret'); sc.classList.remove('on'); sc.textContent = '';
   const m = document.createElement('p'); m.textContent = CONFIG.secret;
-  const sg = document.createElement('p'); sg.append(CONFIG.sign.text, document.createElement('br'));
-  const a = document.createElement('a'); a.href = CONFIG.sign.url; a.textContent = CONFIG.sign.name; a.target = '_blank'; a.rel = 'noopener';
-  sg.append(a); sc.append(m, sg);
+  sc.append(m);
   $('#sec').style.display = stars === N ? 'block' : 'none'; $('#note').textContent = '';
   frame = 0; placed = []; sel = null; tools(); drawStrip();
   const s = $('#strip'); s.classList.remove('eject'); void s.offsetWidth; s.classList.add('eject');
@@ -450,15 +449,15 @@ function tools() {
     b.onclick = () => { frame = i; tools(); drawStrip(); }; $('#frames').appendChild(b);
   });
   Object.values(STICKERS).flatMap(v => v.items.map(item => [v.label, item])).forEach(([label, item]) => {
-    const b = document.createElement('button'); b.className = 'pick'; b.setAttribute('aria-label', 'Tambah stiker ' + label);
+    const b = document.createElement('button'); b.className = 'pick'; b.setAttribute('aria-label', 'Add sticker ' + label);
     const icon = document.createElement('canvas'); icon.width = icon.height = 80;
     const x = icon.getContext('2d'); x.translate(40, 40); sticker(x, item, 66); b.append(icon);
     b.onclick = () => addSticker(item); $('#stickers').appendChild(b);
   });
-  [['Besarkan', () => sel && (sel.size = Math.min(160, sel.size * 1.2))],
-   ['Kecilkan', () => sel && (sel.size = Math.max(30, sel.size / 1.2))],
-   ['Hapus', () => { placed = placed.filter(p => p !== sel); sel = null; }],
-   ['Hapus semua', () => { placed = []; sel = null; }]
+  [['Make Bigger', () => sel && (sel.size = Math.min(160, sel.size * 1.2))],
+   ['Make Smaller', () => sel && (sel.size = Math.max(30, sel.size / 1.2))],
+   ['Remove', () => { placed = placed.filter(p => p !== sel); sel = null; }],
+   ['Clear All', () => { placed = []; sel = null; }]
   ].forEach(([label, act]) => {
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = label;
     b.onclick = () => { act(); drawStrip(); }; $('#stickers').appendChild(b);
@@ -490,7 +489,7 @@ strip.onpointermove = e => {
 strip.onpointerup = strip.onpointercancel = () => drag = null;
 
 $('#dl').onclick = () => {
-  const fail = () => $('#note').textContent = 'Unduh diblokir browser karena foto dibuka dari file lokal. Buka lewat hosting atau Live Server, atau cukup screenshot strip.';
+  const fail = () => $('#note').textContent = 'Your browser blocked the download because the photos were opened from a local file. Use a hosted page or Live Server, or simply screenshot the strip.';
   sel = null; drawStrip();
   try {
     $('#strip').toBlob(b => {
